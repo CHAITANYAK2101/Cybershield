@@ -1,0 +1,44 @@
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id             String   @id @default(cuid())
+  name           String
+  email          String   @unique
+  hashedPassword String
+  phone          String?
+  role           String   // admin | user
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  realData       RealData[]
+}
+
+model RealData {
+  id         String   @id @default(cuid())
+  user       User     @relation(fields: [userId], references: [id])
+  userId     String
+  // store encrypted blobs or metadata paths
+  fileName   String
+  mimeType   String
+  dataEnc    Bytes    // AES-encrypted bytes
+  createdAt  DateTime @default(now())
+}
+
+model HoneyData {
+  id         String   @id @default(cuid())
+  kind       String   // file | transaction | api_key | invoice
+  title      String
+  content    String   // JSON or text; can include honeytokens
+  createdAt  DateTime @default(now())
+}
+
+model Log {
+  id          String   @id @default(cuid())
+  sessionId   String
+  ip          String?
+  timestamp   DateTime @default(now())
+  action      String
+  sessionType String   // real_user | decoy_user
+  alertType   String?
+  details     String?
